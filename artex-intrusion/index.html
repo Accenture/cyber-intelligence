@@ -1,0 +1,342 @@
+---
+layout: default
+type: report
+title: "Same techniques, machine speed: lessons from an ARTEX-style financial sector intrusion"
+footer_date: "December 2026"
+---
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Threat intelligence alert</div>
+  <h1>Same techniques,<br>machine speed</h1>
+  <p class="hero-lead">
+    Accenture APEX Labs investigated an intrusion at a US-based financial sector organization, where the threat actor’s behavior matched published ARTEX tradecraft. ARTEX is an open-source, large language model (LLM)-driven, multi-agent penetration testing and command-and-control platform that threat actors have leveraged in attacks beginning in August 2026.
+  </p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Published</span>
+      <span class="meta-val"><time datetime="2026-12">December 2026</time></span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Author</span>
+      <span class="meta-val team-name">Accenture APEX Labs</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Region</span>
+      <span class="meta-val">United States</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Industry</span>
+      <span class="meta-val">Financial services</span>
+    </div>
+  </div>
+  <div class="hero-divider"></div>
+</div>
+
+<!-- MAIN -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Sections</div>
+      <ul class="sidebar-nav">
+        <li><a href="#overview">What's new</a></li>
+        <li><a href="#intrusion">The intrusion and ARTEX</a></li>
+        <li><a href="#identity">Identity was the front door</a></li>
+        <li><a href="#follow-on">Potential follow-on risks</a></li>
+        <li><a href="#detecting">Detecting the sequence</a></li>
+        <li><a href="#indicators">Indicators and detection content</a></li>
+        <li><a href="#recommendations">Recommendations</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content" id="main">
+
+    <section id="overview">
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <h2>What's new</h2>
+      </div>
+      <ul class="mitigation-list">
+        <li>Accenture APEX Labs investigated an intrusion at a US-based financial sector organization, where the threat actor’s behavior matched published ARTEX tradecraft. ARTEX is an open-source, large language model (LLM)-driven, multi-agent penetration testing and command-and-control platform that threat actors have leveraged in attacks beginning in August 2026.</li>
+        <li>During our investigation of the incident, we observed malicious activity beginning on 30 July 2026, with a principal IP address as the source of reconnaissance, password spraying, password resets, API key and shared access signature (SAS) token use, suspicious shell-named file uploads, and ultimately data exfiltration. In October 2026, we also observed the same principal source IP hosting a ScopeWeaver console, which is a multilingual, standalone derivative of ARTEX.</li>
+        <li>APEX Labs assesses ARTEX-derived or comparable agentic tooling supported portions of the intrusion. We have moderate confidence in this judgment based on the automated, iterative, and high-velocity execution pattern of the campaign and the same principal source IP hosting a ScopeWeaver console. However, we did not observe ARTEX-specific markers, such as artex-enrich/* user agents or ArtexProbe naming, nor could we establish when the operator began using the framework or for which stages of the attack.</li>
+        <li>The operator probably refined or automated the attack process over time, exploiting multiple weaknesses at machine speed, which is consistent with, though not unique to ARTEX or agentic tooling. Specifically, the attacker used automated or scripted execution to exploit weaknesses in password reset and MFA enrollment, self-registration, and an API Management key that enabled storage access. The first successful takeover took approximately five minutes from reset ticket to password establishment; a later sequence completed in approximately 0.9 seconds.</li>
+        <li>The attacker’s access gained during the incident most likely would enable additional credential theft, persistent access through new accounts or MFA enrollment, and further manipulation of documents.</li>
+        <li>Detecting attack sequences and velocity is likely to be more effective than relying on static indicators, because ARTEX infrastructure and tool fingerprints change. APEX Labs is publishing detection logic that favors attack sequences and velocity on this page, in the <a href="#indicators">Indicators and detection content</a> section.</li>
+      </ul>
+
+      <figure class="pull-quote">
+        <blockquote>
+          <p>These AI frameworks don’t need a new trick to change the odds. They run the old ones faster, in parallel, and they keep trying until something sticks. You’re not going to catch them by waiting on a signature. You need to spot the sequence and respond just as quickly.</p>
+        </blockquote>
+        <figcaption><strong>Ryan Whelan</strong>, Global Director, Accenture Cyber Intelligence, APEX Labs</figcaption>
+      </figure>
+    </section>
+
+    <section id="intrusion">
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <h2>A machine-speed intrusion built on ordinary weaknesses</h2>
+      </div>
+      <h3>ARTEX in brief</h3>
+      <p>ARTEX is an open-source platform, written in Go with a built-in web console, which combines AI-driven penetration testing with command-and-control (C2) functions.<sup><a href="#ref-1">1</a>,&#8202;<a href="#ref-2">2</a></sup> The platform uses a planner agent to break the operator’s goal into separate tasks, which worker agents then carry out. All agents share a graph of facts and findings. This structure allows the tool to pursue several attack paths in parallel and to switch approaches when one effort fails.<sup><a href="#ref-3">3</a>,&#8202;<a href="#ref-4">4</a></sup> ARTEX works with any LLM, including local models, and acts through ordinary tools, such as curl and Nmap, so its traffic resembles those tools rather than ARTEX itself.<sup><a href="#ref-4">4</a>,&#8202;<a href="#ref-5">5</a></sup> ARTEX adds no new techniques; rather, it chains known ones in bursts of 2–25 seconds, with parallel workers and automatic retries after errors.<sup><a href="#ref-1">1</a></sup> The US Federal Bureau of Investigation (FBI) reported threat actors using ARTEX in attacks across finance, government, technology, defense, healthcare, and other sectors,<sup><a href="#ref-6">6</a></sup> while researchers identified more than 1,600 publicly exposed ARTEX console instances, as of early November 2026.<sup><a href="#ref-6">6</a></sup></p>
+      <p>ARTEX’s original creator withdrew the project in October 2026, but forks and rebranded copies have kept circulating, including ScopeWeaver and a commercial edition, ARTEX PRO.<sup><a href="#ref-1">1</a>,&#8202;<a href="#ref-4">4</a></sup> The platform is one of a growing family of agentic offensive frameworks; Google Threat Intelligence Group has observed PentAGI, CAIRN, and HexStrike in incident response engagements alongside ARTEX.<sup><a href="#ref-1">1</a></sup></p>
+      <h3>What APEX Labs found</h3>
+      <p>APEX Labs researchers investigated an intrusion at a US-based financial sector organization in October 2026 and found a multistage campaign that began on 30 July 2026. The activity began four days after ARTEX was publicly released and before the earliest publicly documented malicious use of ARTEX in August.<sup><a href="#ref-6">6</a></sup> In the incident, an alert led our researchers to discover suspicious files in cloud storage that held sensitive documents, including a shell-named file. The access path ran from an API Management (APIM) subscription key, which the attacker used to request a SAS token, to Azure storage.</p>
+      <p>Our investigation revealed that the principal IP address 213.111.150[.]229 was the source of most of the malicious activity in this campaign. We also observed that the same principal IP address served a ScopeWeaver login console on TCP port 8787, with the username ARTEX prefilled (Exhibit 1).</p>
+
+      <figure class="exhibit">
+        <img src="scopeweaver-login.png" width="653" height="463" loading="lazy" alt="Screenshot of a ScopeWeaver sign-in page with the username field prefilled with ARTEX and an empty password field.">
+        <figcaption>Exhibit 1: ScopeWeaver login page on the attacker’s principal source IP address</figcaption>
+      </figure>
+
+      <p>APEX Labs later noted that a VirusTotal capture of the same URL from 24 November 2026 returned HTTP 200 with the page title, “Wartex - Autonomous Penetration Testing Console” (Exhibit 2). That captured page used Next.js and followed the same autonomous penetration-testing console title pattern, suggesting the host continued to serve an ARTEX-derived console under a different name. However, available scan-engine records did not index this port, and the evidence does not establish when the console was first deployed or whether the attacker used it during the initial July activity.</p>
+
+      <figure class="exhibit">
+        <img src="wartex-console-capture.png" width="778" height="308" loading="lazy" alt="Screenshot of HTML source from the captured page, with the page title &quot;Wartex - Autonomous Penetration Testing Console&quot; highlighted, followed by a description meta tag and script tags from a Next.js application.">
+        <figcaption>Exhibit 2: VirusTotal capture of the Wartex-rebranded console on the same host</figcaption>
+      </figure>
+    </section>
+
+    <section id="identity">
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <h2>Identity was the front door</h2>
+      </div>
+      <p>APEX Labs assesses that the attacker bypassed the need to guess or steal passwords by exploiting the account recovery process, enabling the attacker to reset credentials, establish control, and enroll its own MFA factor (Exhibit 3). First, the attacker enumerated the organization’s applications, including UAT (user acceptance testing) services, with path guessing and a Nuclei scan. A password grant sweep against staff usernames failed, with thousands of failed logins. The attacker then switched to password reset abuse. In the first successful takeover, a password was set about five minutes after a reset ticket. The attacker then enumerated MFA factors with thousands of requests and enrolled an attacker-controlled time-based one-time password (TOTP) factor, before signing in as an administrator. In a later sequence on an administrator account, a password was established about 0.9 seconds after the reset. That reduction from approximately five minutes to less than one second indicates probable refinement or automation of the process. APEX Labs assesses the speed, sequencing, rapid retries, and iterative testing are consistent with automated execution and compatible with agentic tradecraft, although these characteristics are not unique to ARTEX.</p>
+
+      <figure class="exhibit">
+        <img src="attack-chain.png" width="1474" height="627" loading="lazy" alt="Diagram of an eight-stage attack chain. Stage 1, reconnaissance: application and UAT enumeration and a Nuclei scan. Stage 2, password spraying: thousands of failed logins. Stage 3, reset abuse and TOTP enrollment: password set about 0.9 seconds after a reset. Stage 4, account access and sign-ups: logins across multiple applications and self-registration. Stage 5, API and document service probing: traversal, SSRF, UNC paths and an HTML-to-PDF converter. Stage 6, APIM key to SAS token: a subscription key abused for storage access. Stage 7, tampering and shell-named files: 13 documents modified in 19 seconds and shell-like file names. Stage 8, data exfiltration: thousands of files. A banner above the stages notes the attacker infrastructure: the principal source IP address, where a ScopeWeaver console was seen in October 2026, plus Tor, VPN, and rotating IP addresses.">
+        <figcaption>Exhibit 3: Eight-stage attack chain based on observed attack sequence</figcaption>
+      </figure>
+
+      <p>The attacker probed APIs and a document management system with path traversal, server-side request forgery (SSRF)-style, and universal naming convention (UNC)-path tests. A web application firewall blocked a request for a local file, but the attacker kept testing UNC paths and a server-side HTML-to-PDF converter, which accepted repeated requests. The attacker then used the APIM subscription key to obtain SAS tokens, and the first token events were small test writes. Stored documents were modified, 13 of them within 19 seconds, and .aspx and .html files with suspicious names were uploaded. The available evidence confirms successful writes but does not, by itself, establish that those files were executed as web shells. Approximately 8.6 GB of data across approximately 8,000 files then left the environment (Exhibit 4).</p>
+
+      <p class="exhibit-title">Exhibit 4: Observed activity mapped to published ARTEX behavior</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Stage</th><th>What APEX Labs observed</th><th>Matching ARTEX behavior in public reporting</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="label">Reconnaissance</td><td class="val">Enumerated applications, including UAT services, with path guessing and a Nuclei scan</td><td class="val">More than 500 fuzzing requests checking for 200 and 403 responses<sup><a href="#ref-1">1</a></sup></td></tr>
+            <tr><td class="label">Password spraying</td><td class="val">Password grant and spraying attempts against staff identities; thousands of failed logins</td><td class="val">Standard ARTEX tradecraft<sup><a href="#ref-2">2</a>,&#8202;<a href="#ref-3">3</a></sup></td></tr>
+            <tr><td class="label">Reset abuse and MFA enrollment</td><td class="val">Password reset, new password set, and TOTP enrollment before sign-in; about 0.9 seconds between a reset and a password set</td><td class="val">Account takeover, password resets, new admin accounts for persistence; machine-speed sequences<sup><a href="#ref-1">1</a></sup></td></tr>
+            <tr><td class="label">Account creation</td><td class="val">Accounts created through a self-registration endpoint</td><td class="val">Creating accounts, including with admin privileges<sup><a href="#ref-1">1</a></sup></td></tr>
+            <tr><td class="label">API and document-service probing</td><td class="val">Traversal, SSRF-style, and UNC-path tests; repeated requests to an HTML-to-PDF converter</td><td class="val">SSRF and XML external entity (XXE) attacks used to reach cloud metadata and escalate access<sup><a href="#ref-3">3</a></sup></td></tr>
+            <tr><td class="label">API key and token abuse</td><td class="val">APIM subscription key used to obtain SAS tokens; small test writes</td><td class="val">Cloud profiling, storage key harvesting, tiny test blob writes<sup><a href="#ref-1">1</a></sup></td></tr>
+            <tr><td class="label">Tampering and shell-named files</td><td class="val">13 documents modified within 19 seconds; .aspx and .html files with suspicious filenames uploaded</td><td class="val">Bursts of 2–25 seconds; custom web shells with iterative names<sup><a href="#ref-1">1</a></sup></td></tr>
+            <tr><td class="label">Rotating infrastructure</td><td class="val">Tor exits, VPN and proxy services, rotating IPs, IPv6</td><td class="val">Fallback to open proxies and rotating egress<sup><a href="#ref-1">1</a></sup></td></tr>
+            <tr><td class="label">Data exfiltration</td><td class="val">Thousands of files</td><td class="val">Mission completion through bulk queries and data staging<sup><a href="#ref-1">1</a></sup></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="follow-on">
+      <div class="section-header">
+        <span class="section-number">04</span>
+        <h2>Potential follow-on risks with similar attacker access</h2>
+      </div>
+      <p>Based on our knowledge of how threat actors have used ARTEX since August 2026, combined with a level of access comparable to what we observed in this incident in the financial services industry, APEX Labs assesses an operator could proceed in several ways, as detailed in the below table (Exhibit 5).</p>
+
+      <p class="exhibit-title">Exhibit 5: Potential follow-on steps and how to stop them</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Potential next step</th><th>What the attacker already had</th><th>Mitigation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="label">Broader cloud credential harvesting: storage account keys, Key Vault secrets, Azure Resource Manager enumeration<sup><a href="#ref-1">1</a>,&#8202;<a href="#ref-2">2</a></sup></td><td class="val">A valid APIM key and a working path to SAS tokens; cloud profiling is a core ARTEX phase</td><td class="val">Disallow Shared Key authorization, rotate keys, use managed identities, and alert on bulk secret reads</td></tr>
+            <tr><td class="label">Persistence through identities: created accounts, enrolled TOTP factors, changed passwords<sup><a href="#ref-1">1</a></sup></td><td class="val">Successful sign-ups and multiple reset, password set, and TOTP enrollment chains</td><td class="val">Review accounts and authentication factors created or changed since the first activity; revoke sessions and refresh tokens</td></tr>
+            <tr><td class="label">Execution through web shells if any application serves stored files<sup><a href="#ref-1">1</a>,&#8202;<a href="#ref-3">3</a></sup></td><td class="val">.aspx and .html files with suspicious filenames written to storage (HTTP 201)</td><td class="val">Verify that no application renders or executes blobs, and hunt web servers for the file names</td></tr>
+            <tr><td class="label">Metadata service abuse via SSRF to obtain cloud role tokens<sup><a href="#ref-3">3</a></sup></td><td class="val">SSRF, file://, and HTML-to-PDF probing had already happened</td><td class="val">Block the cloud metadata address from application egress; patch and sandbox the converter</td></tr>
+            <tr><td class="label">Further data tampering<sup><a href="#ref-1">1</a></sup></td><td class="val">Documents had already been modified in bulk</td><td class="val">Run immutability and version checks on files before submission</td></tr>
+            <tr><td class="label">Mass internal or client messaging through application notification features<sup><a href="#ref-1">1</a></sup></td><td class="val">App-level access to business functions</td><td class="val">Set recipient and rate limits; alert on bulk notifications</td></tr>
+            <tr><td class="label">Fast re-entry from new infrastructure<sup><a href="#ref-1">1</a></sup></td><td class="val">Infrastructure had already rotated (Tor, VPN, IPv6, multiple IPs)</td><td class="val">Do not rely on IP blocks; fix the reset, sign-up, API key, and SAS weaknesses so the same chain cannot be reused</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="detecting">
+      <div class="section-header">
+        <span class="section-number">05</span>
+        <h2>Detecting the sequence, not the tool</h2>
+      </div>
+      <p>APEX Labs assesses that static indicators will age quickly because ARTEX infrastructure and tool fingerprints change. The detections below favor sequence and volume, which we assess will be more effective.</p>
+      <ul class="mitigation-list">
+        <li><span><strong>The reset-to-takeover chain.</strong> Alert when a password reset request, a password change within minutes, a new MFA factor enrollment, and a successful login from a source new to that user occur in order. Also alert when one source requests resets for several users or fails logins for many users in a short window.</span></li>
+        <li><span><strong>Scripted clients on interactive endpoints.</strong> Flag curl and other non-browser user agents on login, reset, and MFA endpoints. This is weak alone and stronger in combination with the other signals.</span></li>
+        <li><span><strong>Active content written to storage.</strong> Alert on blob writes of .aspx, .html, and similar file types through SAS, anonymous, or account-key access, and on bulk overwrites within seconds.</span></li>
+        <li><span><strong>One key, new source, high velocity.</strong> In API Management, alert when a single subscription key shows high call volume or many source IP addresses in a short window.</span></li>
+        <li><span><strong>Probing of converters and document services.</strong> Alert on file://, UNC, and internal addresses in URL parameters, and on server-side converters that make outbound requests.</span></li>
+        <li><span><strong>Volume and egress.</strong> Alert on anomalous download volume per identity and key, and on server connections to webhook, tunneling, and LLM API domains.</span></li>
+        <li><span><strong>Decoys.</strong> Decoy accounts, endpoints, and canary files can identify agents that enumerate aggressively.</span></li>
+      </ul>
+      <p>Thresholds, queries, and rules, including ARTEX’s own user agents and file markers, can be found on this page, in the <a href="#indicators">Indicators and detection content</a> section. An exposed ARTEX or ScopeWeaver console is a lead for a watchlist, not proof of compromise; confirm activity in your own telemetry before acting.</p>
+    </section>
+
+    <section id="indicators">
+      <div class="section-header">
+        <span class="section-number">06</span>
+        <h2>Indicators and detection content</h2>
+      </div>
+      <p>Indicators are defanged: replace <span class="inline-code">[.]</span> with <span class="inline-code">.</span> before loading them into security tools.</p>
+
+      <h3>Indicators</h3>
+      <p class="exhibit-title">Network indicators (IP addresses and domains)</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Indicator</th><th>Context</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="hash">213.111.150[.]229 (AS6698 Virtual Systems LLC, UA)</td><td class="val">Principal source: reconnaissance, identity attacks, storage writes, API key use, logins, and exfiltration; hosted the ScopeWeaver console on TCP/8787.</td></tr>
+            <tr><td class="hash">213.111.150.229.nip[.]io</td><td class="val">Wildcard-DNS name with a Let’s Encrypt certificate for the console host.</td></tr>
+            <tr><td class="hash">2a09:2dc2:0:5e1c::</td><td class="val">Password-grant, password-set, authentication, and MFA activity.</td></tr>
+            <tr><td class="hash">185.65.133[.]46</td><td class="val">Scanning, Auth0 testing, Nuclei, DMS UNC references, and 57 HtmltoPdf POSTs.</td></tr>
+            <tr><td class="hash">185.65.133[.]136</td><td class="val">Failed client credentials exchange against a client application.</td></tr>
+            <tr><td class="hash">85.137.49[.]10</td><td class="val">Referenced in malicious UNC filenames.</td></tr>
+            <tr><td class="hash">194.36.27[.]53, 62.101.160[.]252</td><td class="val">Authentication and password-reset activity.</td></tr>
+            <tr><td class="hash">45.12.3[.]80, 91.203.144[.]194</td><td class="val">Tor exit relays used for reconnaissance and authentication attempts.</td></tr>
+            <tr><td class="hash">185.254.196[.]141, 20.44.210[.]140, 8.211.12[.]141, 4.152.9[.]111</td><td class="val">Additional reconnaissance and failed-login sources (anonymizing services and cloud hosts).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="plain-list">
+        <summary>Plain lists for bulk import (defanged)</summary>
+        <p class="list-label">IPv4 addresses:</p>
+        <pre><code>213.111.150[.]229
+185.65.133[.]46
+185.65.133[.]136
+85.137.49[.]10
+194.36.27[.]53
+62.101.160[.]252
+45.12.3[.]80
+91.203.144[.]194
+185.254.196[.]141
+20.44.210[.]140
+8.211.12[.]141
+4.152.9[.]111</code></pre>
+        <p class="list-label">Domain:</p>
+        <pre><code>213.111.150.229.nip[.]io</code></pre>
+        <p class="list-label">IPv6 address:</p>
+        <pre><code>2a09:2dc2:0:5e1c::</code></pre>
+      </details>
+
+      <h3>Artifacts</h3>
+      <p class="exhibit-title">User agents, paths, files, and credentials observed in the intrusion</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Artifacts</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="label">User agents</td><td class="hash">curl/8.18.0, curl/7.88.1, curl/7.74.0, curl/8.7.1, nuclei</td></tr>
+            <tr><td class="label">Files written</td><td class="hash">shell2.html, shell.html, shell.aspx, poc.html, poc183.html, tok.html, z1.txt, poc-read-test.txt, ssrf-test.txt</td></tr>
+            <tr><td class="label">Files attempted</td><td class="hash">poc2.html, qs4.html, pwn.html, pwn.aspx</td></tr>
+            <tr><td class="label">Credentials abused</td><td class="val">APIM subscription key; SAS credentials including a 24-hr SAS URI</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Detection content</h3>
+      <p>Adapt field names to your SIEM. These favor sequence and volume over static indicators because ARTEX infrastructure and tool fingerprints change.</p>
+      <div class="yara-block">
+        <div class="yara-header">
+          <span class="yara-name">Network (Suricata) — ARTEX’s own user agents <sup><a href="#ref-6">6</a></sup></span>
+          <div class="yara-meta-tags">
+            <span class="yara-meta-tag">Suricata</span>
+          </div>
+        </div>
+        <pre><code>alert http any any -&gt; $HOME_NET any (msg:"ARTEX enrichment prober UA"; flow:to_server; http.user_agent; content:"artex-enrich/"; sid:9100001; rev:1;)
+alert http $HOME_NET any -&gt; any any (msg:"ARTEX self-update egress"; flow:to_server; http.user_agent; content:"artex-selfupdate"; sid:9100002; rev:1;)</code></pre>
+      </div>
+
+      <div class="yara-block">
+        <div class="yara-header">
+          <span class="yara-name">Identity — reset-to-takeover chain (pseudo-logic)</span>
+          <div class="yara-meta-tags">
+            <span class="yara-meta-tag">Pseudo-logic</span>
+          </div>
+        </div>
+        <pre><code>within 15m by user:
+  password_reset_request -&gt; password_changed (&lt;10 min) -&gt; new_mfa_factor_enrolled -&gt; successful_login
+  from a source not seen for that user in 30 days  =&gt; HIGH
+within 10m by source_ip: password_reset_request on &gt;= 3 distinct users     =&gt; HIGH
+within 10m by source_ip: failed logins on &gt;= 20 distinct users             =&gt; spraying</code></pre>
+      </div>
+
+      <div class="yara-block">
+        <div class="yara-header">
+          <span class="yara-name">Azure Storage — SAS or anonymous writes of active content (KQL)</span>
+          <div class="yara-meta-tags">
+            <span class="yara-meta-tag">KQL</span>
+          </div>
+        </div>
+        <pre><code>StorageBlobLogs
+| where OperationName in ('PutBlob','PutBlockList','CopyBlob')
+| where AuthenticationType in ('SAS','Anonymous','AccountKey')
+| where Uri matches regex @'(?i)\.(aspx|ashx|jsp|php|html?|svg|js)(\?|$)'
+| summarize n=count(), files=make_set(Uri,20) by CallerIpAddress, AuthenticationType, bin(TimeGenerated,10m)</code></pre>
+      </div>
+
+      <div class="yara-block">
+        <div class="yara-header">
+          <span class="yara-name">Azure API Management — one key, new source, high velocity (KQL)</span>
+          <div class="yara-meta-tags">
+            <span class="yara-meta-tag">KQL</span>
+          </div>
+        </div>
+        <pre><code>ApiManagementGatewayLogs
+| summarize calls=count(), ops=dcount(OperationId), ips=make_set(CallerIpAddress,10)
+    by ApimSubscriptionId, bin(TimeGenerated,5m)
+| where calls &gt; 100 or array_length(ips) &gt; 3</code></pre>
+      </div>
+
+      <p class="exhibit-title">Endpoint and file hunts <sup><a href="#ref-1">1</a>,&#8202;<a href="#ref-3">3</a></sup></p>
+      <ul class="mitigation-list">
+        <li>Command lines containing artx or artex; directory C:\ProgramData\artx5v\; cloud roles prefixed with artx; admin-command comments prefixed with art18-.</li>
+        <li>Files named artex-probe-*; accounts or email addresses containing ArtexProbe; incremental shell names such as cl####.jsp.</li>
+        <li>Database commands containing SET GLOBAL general_log_file / general_log = 1 issued by application database accounts.</li>
+      </ul>
+    </section>
+
+    <section id="recommendations">
+      <div class="section-header">
+        <span class="section-number">07</span>
+        <h2>What this means for your organization</h2>
+      </div>
+      <p>ARTEX and similar frameworks run known techniques faster, in parallel, and with automatic retries. Controls that depend on manual approval or static indicator lists are likely to lag that tempo.</p>
+      <p>This intrusion demonstrates that attackers do not need sophisticated vulnerabilities to succeed. Automated agents can rapidly discover and exploit ordinary weaknesses across identity processes, APIs, and non-production systems, making forgotten or poorly monitored attack paths an increasingly important source of risk.</p>
+      <p>APEX Labs Suggests Defenders:</p>
+      <ul class="mitigation-list">
+        <li><span><strong>Harden password reset and MFA enrollment.</strong> Use single-use, short-lived reset tokens bound to the requester, and do not let a password reset enable enrollment of a new MFA factor. Enable breached-password detection and brute-force protection, and do not enable the password grant for public clients.</span></li>
+        <li><span><strong>Close open sign-up.</strong> Disable public self-sign-up on internal and admin applications and require invitations, then review and remove unauthorized accounts created since the first activity.</span></li>
+        <li><span><strong>Replace long-lived keys and tokens.</strong> Rotate API Management keys and never expose them client-side, add JSON web token (JWT) validation, IP filtering, and per-key rate limits, and issue only user delegation SAS tokens limited to one blob, read-only, with minutes-long validity. Disallow Shared Key authorization.</span></li>
+        <li><span><strong>Sandbox server-side converters.</strong> Allow only HTTPS schemes and approved destinations, block file://, UNC paths, and internal ranges including the cloud metadata service address, and run HTML-to-PDF converters without network or local file access.</span></li>
+        <li><span><strong>Protect stored documents and block active content.</strong> Enable blob versioning, soft delete, and immutability for critical documents, scan uploads for malware, enforce an extension and content-type allowlist, and confirm that no application serves or executes stored blobs.</span></li>
+        <li><span><strong>Shrink your exposure.</strong> Inventory internet-facing applications, including UAT and partner portals, remove or gate non-production applications, and apply web application firewall (WAF) scanner and bot rules to every application. Risk-score Tor, VPN, and hosting sources on sensitive endpoints and require step-up authentication or block access.</span></li>
+        <li><span><strong>Contain at machine speed.</strong> Pre-approve proportionate automatic responses, such as killing a session, disabling a key, or blocking a source, because manual approval may be too slow to interrupt an automated attack.</span></li>
+        <li><span><strong>Do not rely on IP blocks.</strong> The attacker rotated infrastructure, so fix the reset, sign-up, API key, and SAS weaknesses that let the same chain run again, and re-baseline every affected account by resetting credentials, removing unknown factors, and revoking sessions.</span></li>
+        <li><span><strong>Use our detection logic.</strong> APEX Labs is publishing detection content in the <a href="#indicators">Indicators and detection content</a> section of this page. Adapt the field names to your SIEM.</span></li>
+      </ul>
+
+      <ol class="references">
+        <li id="ref-1"><a href="https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks">https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks</a></li>
+        <li id="ref-2"><a href="https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/">https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/</a></li>
+        <li id="ref-3"><a href="https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/">https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/</a></li>
+        <li id="ref-4">hxxps://github.com/cskwork/scopeweaver</li>
+        <li id="ref-5"><a href="https://www.zscaler.com/blogs/security-research/threat-actor-abuses-agentic-ai-pentesting-framework-target-south-korean">https://www.zscaler.com/blogs/security-research/threat-actor-abuses-agentic-ai-pentesting-framework-target-south-korean</a></li>
+        <li id="ref-6"><a href="https://www.ic3.gov/CSA/2026/261113.pdf">https://www.ic3.gov/CSA/2026/261113.pdf</a></li>
+      </ol>
+    </section>
+
+  </main>
+</div>
