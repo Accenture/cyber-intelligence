@@ -28,6 +28,9 @@ This guide is for Accenture APEX Labs analysts who publish reports to this repos
 │   ├── apex-tagline-dark.svg             # APEX tagline in Graphik, purple initials, white text (dark theme)
 │   └── icons/                            # Icons exported from the Accenture icon library
 ├── index.html                  # Landing page listing every published report
+├── artex-intrusion/
+│   ├── index.html              # ARTEX-style financial sector intrusion alert
+│   └── *.png                   # Exhibits 1-3 (screenshots and attack chain diagram)
 ├── micollab-exploitation/
 │   └── index.html              # MiCollab exploitation before disclosure alert
 ├── apt43-dimshost/
