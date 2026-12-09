@@ -51,6 +51,7 @@ The reports are published as web pages at **[accenture.github.io/cyber-intellige
 
 | Report | Published | Platform |
 | --- | --- | --- |
+| [**Following UNC6671 from domain to helpdesk call**](https://accenture.github.io/cyber-intelligence/unc6671-work-panel/)<br>New suspected UNC6671 domains, a shared Work Panel vishing console build, and detections that pair infrastructure hunts with identity signals | December 2026 | Identity and cloud (Microsoft 365, Okta) |
 | [**Same techniques, machine speed**](https://accenture.github.io/cyber-intelligence/artex-intrusion/)<br>Lessons from an intrusion at a US financial sector organization where the attacker’s behavior matched published ARTEX tradecraft: identity abuse, API key and SAS token misuse, and data theft at machine speed | December 2026 | Identity, API and cloud storage (Azure) |
 | [**When patch day comes too late**](https://accenture.github.io/cyber-intelligence/micollab-exploitation/)<br>MiCollab flaws exploited before disclosure: a threat actor used the MISA-2026-0012 vulnerabilities before Mitel published the patch, then moved from the MiCollab server to Active Directory in under an hour | November 2026 | Mitel MiCollab (AWV component) |
 | [**Disposable domains, durable code**](https://accenture.github.io/cyber-intelligence/apt43-dimshost/)<br>APT43-linked cluster pairing a Korean-language script chain with the DimsHost HTTPS backdoor, delivered through fake security-software installers | November 2026 | Windows |
