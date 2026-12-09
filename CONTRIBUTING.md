@@ -28,6 +28,9 @@ This guide is for Accenture APEX Labs analysts who publish reports to this repos
 │   ├── apex-tagline-dark.svg             # APEX tagline in Graphik, purple initials, white text (dark theme)
 │   └── icons/                            # Icons exported from the Accenture icon library
 ├── index.html                  # Landing page listing every published report
+├── unc6671-work-panel/
+│   ├── index.html              # UNC6671 Work Panel and registration pattern alert
+│   └── *.png                   # Exhibits 1-2 (sector chart and login page screenshots)
 ├── artex-intrusion/
 │   ├── index.html              # ARTEX-style financial sector intrusion alert
 │   └── *.png                   # Exhibits 1-3 (screenshots and attack chain diagram)

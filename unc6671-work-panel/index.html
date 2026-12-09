@@ -1,0 +1,295 @@
+---
+layout: default
+type: report
+title: "Following UNC6671 from domain to helpdesk call: new domains, a shared panel build, and detections that connect them"
+footer_date: "December 2026"
+---
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Threat intelligence alert</div>
+  <h1>Following UNC6671<br>from domain to helpdesk call</h1>
+  <p class="hero-lead">
+    Accenture Cybersecurity identified the “Work Panel” vishing console on 12 August 2026 on a host tied to earlier UNC6671 (a.k.a. Cordial Spider) activity. We noted three samples sharing one nearly identical build, with only the Cloudflare analytics tokens differing, thereby giving defenders fingerprints that are likely to persist.
+  </p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Published</span>
+      <span class="meta-val"><time datetime="2026-12">December 2026</time></span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Author</span>
+      <span class="meta-val team-name">Accenture APEX Labs</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Region</span>
+      <span class="meta-val">Global</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Industry</span>
+      <span class="meta-val">Financial services</span>
+    </div>
+  </div>
+  <div class="hero-divider"></div>
+</div>
+
+<!-- MAIN -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Sections</div>
+      <ul class="sidebar-nav">
+        <li><a href="#overview">What's new</a></li>
+        <li><a href="#operation">A managed operation</a></li>
+        <li><a href="#fingerprinting">Fingerprinting Work Panel</a></li>
+        <li><a href="#registration">Registration habits</a></li>
+        <li><a href="#detections">Infrastructure and identity signals</a></li>
+        <li><a href="#indicators">Indicators</a></li>
+        <li><a href="#recommendations">Recommendations</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content" id="main">
+
+    <section id="overview">
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <h2>What's new</h2>
+      </div>
+      <ul class="mitigation-list">
+        <li>Accenture Cybersecurity identified the “Work Panel” vishing console on 12 August 2026 on a host tied to earlier UNC6671 (a.k.a. Cordial Spider) activity. We noted three samples sharing one nearly identical build, with only the Cloudflare analytics tokens differing, thereby giving defenders fingerprints that are likely to persist.</li>
+        <li>Accenture Cybersecurity also noted recurring patterns across the more than 100 domains tied to UNC6671 in public reporting, which can give defenders more enduring hunting signals than a domain list. These traits include victim-specific subdomains, batch registration, NiceNIC or Tucows registration behind Cloudflare, and a shared icon hash that matches legitimate identity providers.</li>
+        <li>Based on these patterns, we identified six more suspected UNC6671 domains in September, registered through NiceNIC in three pairs between 26 August and 2 September 2026. All six have now appeared in Vega, Arctic Wolf, or Unit 42 reporting.</li>
+        <li>To detect threat activity linked to UNC6671, Accenture Cybersecurity suggests defenders pair infrastructure hunts, such as the panel build and the registration pattern, with identity signals like new multifactor authentication (MFA) methods, password resets or MFA enrollments that follow a support call, helpdesk correlation, mailbox alert deletion, and bulk cloud downloads.</li>
+      </ul>
+
+      <figure class="pull-quote">
+        <blockquote>
+          <p>With UNC6671, defenders are going to get more benefit from watching the sequence of a helpdesk call, a lookalike sign-in page, and a new MFA device, because those elements stay the same, unlike the registrar, brand name, and phishing panel. Better that than chasing any single domain.</p>
+        </blockquote>
+        <figcaption><strong>Ryan Whelan</strong>, Global Director, Accenture Cyber Intelligence</figcaption>
+      </figure>
+    </section>
+
+    <section id="operation">
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <h2>A managed operation</h2>
+      </div>
+      <h3>UNC6671 pairs calls with phishing pages built to defeat MFA</h3>
+      <p>UNC6671 (a.k.a. Cordial Spider) is a financially motivated data extortion threat group that has operated under several brand names, including BlackFile, Falcon, Redact, and Helix.<sup><a href="#ref-1">1</a></sup> The group specializes in voice phishing (vishing) and adversary-in-the-middle (AitM) phishing against cloud environments, particularly Microsoft 365 and Okta.<sup><a href="#ref-2">2</a></sup> The threat group uses lookalike single sign-on (SSO) pages to capture victims' credentials and bypass MFA. The group registers its own MFA device for persistence and moves across connected software-as-a-service (SaaS) applications. Finally, the threat group steals data to extort the victim.</p>
+      <p>UNC6671 previously targeted healthcare and manufacturing organizations but has focused on the financial and legal sectors since July 2026.<sup><a href="#ref-1">1</a></sup> Accenture Cybersecurity’s analysis of UNC6671’s targeting and activity from April to September 2026 shows activity concentrated in Financial Services, followed by Technology and Digital Infrastructure, and Consumer and Retail organizations. Financial Services firms hold sensitive client data and are likely to use internal SaaS applications such as customer relationship management (CRM) systems, which fits the group's cloud focus. A separate public data set from GuidePoint Security, covering 83 organizations, found a similar share: 40 percent were hedge funds, venture capital, private equity, asset management, or other financial firms.<sup><a href="#ref-3">3</a></sup></p>
+
+      <figure class="exhibit">
+        <img src="targeting-by-sector.png" width="1233" height="616" loading="lazy" alt="Horizontal bar chart of UNC6671 targeting by sector, April to September 2026, as a share of targeted companies: financial services and investment 46.2 percent; technology and digital infrastructure 12.6; consumer and retail 9.2; manufacturing, industrials and materials 7.6; real estate, construction and infrastructure 7.6; government, defense and public safety 6.7; professional and business services 6.7; healthcare and life sciences 3.4.">
+        <figcaption>Exhibit 1: UNC6671 targeting by sector, April to September 2026</figcaption>
+      </figure>
+    </section>
+
+    <section id="fingerprinting">
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <h2>Fingerprinting Work Panel across deployments</h2>
+      </div>
+      <p>Accenture Cybersecurity uncovered a control panel and independently linked it to UNC6671. On 12 August 2026, our researchers observed a login page titled "Work Panel" served from a host that resolved to an IP address linked to earlier UNC6671 activity, including hosting passkey and SSO phishing lures. Okta previously documented the console in July 2026 and described it as a multi-tenant platform built to be sold to multiple operators,<sup><a href="#ref-4">4</a></sup> while GuidePoint Security has since reported several Work Panel deployments.<sup><a href="#ref-3">3</a></sup> Accenture Cybersecurity observed both the green and orange variants of the login page (Exhibit 2).</p>
+
+      <figure class="exhibit">
+        <img src="work-panel-login.png" width="1122" height="450" loading="lazy" alt="Two screenshots of the Work Panel login page side by side. The green variant on the left and the orange variant on the right each show a &quot;Log in to Work Panel&quot; heading, username and password fields, a Log in button, and a &quot;Sign up for Work Panel&quot; link.">
+        <figcaption>Exhibit 2: The Work Panel login page, green and orange variants</figcaption>
+      </figure>
+
+      <p>Accenture Cybersecurity compared three samples related to the console, which shared the same build, with the exception of the Cloudflare analytics tokens (Exhibit 3). Two of the three samples loaded a Cloudflare analytics beacon, which we assess the threat actor used to obtain real-time monitoring and analytics. The tokens differed, suggesting each deployment used its own Cloudflare configuration, since Okta reported that each operator brought its own integrations.<sup><a href="#ref-4">4</a></sup></p>
+
+      <p class="exhibit-title">Exhibit 3: Commonalities and differences across three Work Panel samples</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Trait</th><th>Sample 1</th><th>Sample 2</th><th>Sample 3</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="label">Page title</td><td class="val">Work Panel</td><td class="val">Work Panel</td><td class="val">Work Panel</td></tr>
+            <tr><td class="label">Branding icon</td><td class="hash">/api/branding/favicon.svg</td><td class="hash">/api/branding/favicon.svg</td><td class="hash">/api/branding/favicon.svg</td></tr>
+            <tr><td class="label">Main script names</td><td class="hash">/assets/login-Bpx8jjwr.js</td><td class="hash">/assets/login-Bpx8jjwr.js</td><td class="hash">/assets/login-Bpx8jjwr.js</td></tr>
+            <tr><td class="label">Preloaded script name</td><td class="hash">/assets/index-Dai33HXW.js</td><td class="hash">/assets/index-Dai33HXW.js</td><td class="hash">/assets/index-Dai33HXW.js</td></tr>
+            <tr><td class="label">Stylesheet name</td><td class="hash">/assets/index-C-mDmIxx.css</td><td class="hash">/assets/index-C-mDmIxx.css</td><td class="hash">/assets/index-C-mDmIxx.css</td></tr>
+            <tr><td class="label">Cloudflare analytics token</td><td class="hash">ca2f9229d02d43899698966c515e274b</td><td class="hash">61e3e8374dd04aa19f1e9c7f1b240333</td><td class="val">Not applicable (no beacon script)</td></tr>
+            <tr><td class="label">Domain</td><td class="hash">https[://]lime[.]pinr3ihinrwniseas[.]com</td><td class="hash">https[://]p[.]wpgpiwrgnivsdofdfa[.]com</td><td class="hash">http[://]panel[.]whatarewedoingwiththesedomainshello[.]com</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="registration">
+      <div class="section-header">
+        <span class="section-number">04</span>
+        <h2>Registration habits link the domains</h2>
+      </div>
+      <p>Accenture Cybersecurity noted consistent registration and management patterns across the more than 100 domains previously reported and tied to UNC6671 and Work Panel activity. We identified:</p>
+      <ul class="mitigation-list">
+        <li><span><strong>Victim-specific subdomains</strong> on attacker-operated domains, using SSO, passkey, and MFA naming themes, and the names of providers such as Okta and Microsoft.</span></li>
+        <li><span><strong>Batch registration</strong> since April 2026, with some domains sharing identical creation dates. Google Threat Intelligence reported seven domains operational within 72 hours on 20 to 22 July 2026.<sup><a href="#ref-1">1</a></sup></span></li>
+        <li><span><strong>NiceNIC or Tucows registration,</strong> typically with Cloudflare protection.</span></li>
+        <li><span><strong>A shared icon fingerprint</strong> (a perceptual hash, or dHash, of the page icon) on attacker-operated servers that matches the icon of legitimate identity and access management providers, such as Okta. We provide the hash value in the <a href="#indicators">Indicators</a> section of this page.</span></li>
+      </ul>
+      <p>Accenture Cybersecurity identified six more domains in September suspected to be linked to UNC6671 based on shared registrar, MFA-themed naming, and batch registration. All six domains were registered through NiceNIC, in three pairs (Exhibit 4). VirusTotal showed multiple victim-related subdomains on one of them, register-mfa[.]com. Vega also listed two of the six in its UNC6671 brief on 30 August 2026,<sup><a href="#ref-5">5</a></sup> while Arctic Wolf listed three in its 7 September 2026 analysis of lure domains.<sup><a href="#ref-6">6</a></sup> Unit 42 noted all six in its November report on Com-related activity.<sup><a href="#ref-7">7</a></sup></p>
+
+      <p class="exhibit-title">Exhibit 4: Six domains Accenture Cybersecurity identified as suspected UNC6671 infrastructure</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Domain</th><th>Registrar</th><th>Created</th><th>Also reported by</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="hash">mfaoptions[.]com</td><td class="val">NiceNIC</td><td class="val">26 August 2026</td><td class="val">Unit 42</td></tr>
+            <tr><td class="hash">mfa-options[.]com</td><td class="val">NiceNIC</td><td class="val">26 August 2026</td><td class="val">Unit 42</td></tr>
+            <tr><td class="hash">mfaregister[.]com</td><td class="val">NiceNIC</td><td class="val">27 August 2026</td><td class="val">Vega; Arctic Wolf; Unit 42</td></tr>
+            <tr><td class="hash">register-mfa[.]com</td><td class="val">NiceNIC</td><td class="val">27 August 2026</td><td class="val">Vega; Unit 42</td></tr>
+            <tr><td class="hash">passkey-mfa[.]com</td><td class="val">NiceNIC</td><td class="val">2 September 2026</td><td class="val">Arctic Wolf; Unit 42</td></tr>
+            <tr><td class="hash">registermymfa[.]com</td><td class="val">NiceNIC</td><td class="val">2 September 2026</td><td class="val">Arctic Wolf; Unit 42</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="detections">
+      <div class="section-header">
+        <span class="section-number">05</span>
+        <h2>Pairing infrastructure hunts with identity signals for detection</h2>
+      </div>
+      <p>Accenture Cybersecurity judges that focusing detection efforts on the panel build, the registration pattern, and the account behavior that follows a successful phone call will provide more effective detections. The operator typically replaces domains faster than defenders publish them, meaning domain lists age quickly and are likely to be less effective. In the table below (Exhibit 5), Accenture Cybersecurity pairs each signal with what to alert on.</p>
+
+      <p class="exhibit-title">Exhibit 5: Detection signals for UNC6671 activity</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Signal</th><th>What to alert on</th><th>Why it matters</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="label">Lookalike domains</td><td class="val">New domains and subdomains that pair an organization’s name, products, or subsidiaries with identity terms such as passkey, SSO, MFA, support, login, Okta, or Entra. Raise priority for NiceNIC or Tucows registration, Cloudflare protection, and activation after registration.</td><td class="val">These traits recur across the infrastructure. Compare icon hashes, page titles, and asset paths as well as names, because the operator replaces names quickly.</td></tr>
+            <tr><td class="label">Work Panel hosts</td><td class="val">The "Work Panel" title, the icon path, and the asset naming, plus access to panel-hosting subdomains and RocketReach lookups from unusual users.</td><td class="val">No single trait is unique, so match them as a cluster.</td></tr>
+            <tr><td class="label">New MFA methods</td><td class="val">Entra ID, Microsoft 365, or Okta sign-in followed by a new passkey, authenticator, or phone number. Escalate unmanaged devices, unfamiliar browsers, anonymizing services, or a new network or location.</td><td class="val">UNC6671 registers its own MFA device so that access survives a password change.</td></tr>
+            <tr><td class="label">Helpdesk correlation</td><td class="val">Password resets or MFA enrollments during or soon after an unsolicited support call, and several reset requests from the same caller or number across different users.</td><td class="val">The attack begins with an unsolicited call, which the helpdesk can record.</td></tr>
+            <tr><td class="label">Persistence use</td><td class="val">A new passkey or authenticator used within minutes of enrollment, or added without a compliant device or trusted network.</td><td class="val">Password rotation alone does not remove the attacker's access.</td></tr>
+            <tr><td class="label">Mailbox alert deletion</td><td class="val">Deleted, moved, or suppressed password-reset, MFA-change, new sign-in, and security alert messages, correlated with new inbox rules, forwarding, OAuth consent, and unseen infrastructure.</td><td class="val">UNC6671 deletes these alerts to conceal the takeover.</td></tr>
+            <tr><td class="label">Cloud data access</td><td class="val">Rapid access to several SaaS platforms from a newly authenticated account; searches for organization charts and senior staff; bulk downloads with PowerShell, Python, or unfamiliar OAuth applications; sustained transfer from a dedicated IP address that differs from the sign-in source.</td><td class="val">The actor may separate interactive access from automated exfiltration.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="indicators">
+      <div class="section-header">
+        <span class="section-number">06</span>
+        <h2>Indicators</h2>
+      </div>
+      <p>Indicators are defanged: replace <span class="inline-code">[.]</span> with <span class="inline-code">.</span> and <span class="inline-code">[://]</span> with <span class="inline-code">://</span> before loading them into security tools. Domain indicators resolve to shared Cloudflare addresses, so match on the domain names and the Work Panel traits, not the addresses.</p>
+
+      <h3>Suspected UNC6671 domains</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Indicator</th><th>Context</th><th>Registrar</th><th>Created</th><th>Resolved address</th><th>Also reported by</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="hash">mfaoptions[.]com</td><td class="val">Suspected UNC6671 domain</td><td class="val">NICENIC INTERNATIONAL GROUP CO.</td><td class="val">2026-08-26</td><td class="hash">104[.]21[.]77[.]139</td><td class="val">Unit 42</td><td class="val">Registered in a pair with mfa-options[.]com</td></tr>
+            <tr><td class="hash">mfa-options[.]com</td><td class="val">Suspected UNC6671 domain</td><td class="val">NICENIC INTERNATIONAL GROUP CO.</td><td class="val">2026-08-26</td><td class="hash">104[.]21[.]57[.]161</td><td class="val">Unit 42</td><td class="val">Registered in a pair with mfaoptions[.]com</td></tr>
+            <tr><td class="hash">mfaregister[.]com</td><td class="val">Suspected UNC6671 domain</td><td class="val">NICENIC INTERNATIONAL GROUP CO.</td><td class="val">2026-08-27</td><td class="hash">104[.]21[.]81[.]172</td><td class="val">Vega; Arctic Wolf; Unit 42</td><td class="val">Registered in a pair with register-mfa[.]com</td></tr>
+            <tr><td class="hash">register-mfa[.]com</td><td class="val">Suspected UNC6671 domain</td><td class="val">NICENIC INTERNATIONAL GROUP CO.</td><td class="val">2026-08-27</td><td class="hash">104[.]21[.]47[.]107</td><td class="val">Vega; Unit 42</td><td class="val">VirusTotal shows multiple victim-related subdomains</td></tr>
+            <tr><td class="hash">passkey-mfa[.]com</td><td class="val">Suspected UNC6671 domain</td><td class="val">NICENIC INTERNATIONAL GROUP CO.</td><td class="val">2026-09-02</td><td class="hash">104[.]21[.]95[.]4</td><td class="val">Arctic Wolf; Unit 42</td><td class="val">Registered in a pair with registermymfa[.]com</td></tr>
+            <tr><td class="hash">registermymfa[.]com</td><td class="val">Suspected UNC6671 domain</td><td class="val">NICENIC INTERNATIONAL GROUP CO.</td><td class="val">2026-09-02</td><td class="hash">104[.]21[.]36[.]161</td><td class="val">Arctic Wolf; Unit 42</td><td class="val">Registered in a pair with passkey-mfa[.]com</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Work Panel hostnames, paths, tokens and fingerprints</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Indicator</th><th>Context</th><th>Resolved address</th><th>Also reported by</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="val">Hostname</td><td class="hash">panel[.]whatarewedoingwiththesedomainshello[.]com</td><td class="val">Work Panel console, Sample 3</td><td class="hash">31[.]7[.]56[.]52</td><td class="val">GuidePoint; Vega</td><td class="val">Observed 12 August 2026; no Cloudflare beacon</td></tr>
+            <tr><td class="val">Hostname</td><td class="hash">panel[.]sqfepjvmrd[.]xyz</td><td class="val">Work Panel console, orange variant</td><td class="hash"></td><td class="val">GuidePoint; Vega</td><td class="val">Orange variant documented by Okta in July 2026</td></tr>
+            <tr><td class="val">Hostname</td><td class="hash">lime[.]pinr3ihinrwniseas[.]com</td><td class="val">Work Panel console, Sample 1</td><td class="hash"></td><td class="val">Vega</td><td class="val">Cloudflare token ca2f9229d02d43899698966c515e274b</td></tr>
+            <tr><td class="val">Hostname</td><td class="hash">p[.]wpgpiwrgnivsdofdfa[.]com</td><td class="val">Work Panel console, Sample 2</td><td class="hash"></td><td class="val">Vega</td><td class="val">Cloudflare token 61e3e8374dd04aa19f1e9c7f1b240333</td></tr>
+            <tr><td class="val">IP address</td><td class="hash">31[.]7[.]56[.]52</td><td class="val">Hosts Work Panel Sample 3 console</td><td class="hash"></td><td class="val">GuidePoint</td><td class="val">Address associated with earlier UNC6671 activity</td></tr>
+            <tr><td class="val">Page title</td><td class="hash">Work Panel</td><td class="val">Work Panel console login page</td><td class="hash"></td><td class="val"></td><td class="val">Match as a cluster with the paths below</td></tr>
+            <tr><td class="val">URL path</td><td class="hash">/api/branding/favicon.svg</td><td class="val">Work Panel branding icon path</td><td class="hash"></td><td class="val"></td><td class="val">Identical across three samples</td></tr>
+            <tr><td class="val">URL path</td><td class="hash">/assets/login-Bpx8jjwr.js</td><td class="val">Work Panel main script</td><td class="hash"></td><td class="val"></td><td class="val">Identical across three samples; build-generated name</td></tr>
+            <tr><td class="val">URL path</td><td class="hash">/assets/index-Dai33HXW.js</td><td class="val">Work Panel preloaded script</td><td class="hash"></td><td class="val"></td><td class="val">Identical across three samples; build-generated name</td></tr>
+            <tr><td class="val">URL path</td><td class="hash">/assets/index-C-mDmIxx.css</td><td class="val">Work Panel stylesheet</td><td class="hash"></td><td class="val"></td><td class="val">Identical across three samples; build-generated name</td></tr>
+            <tr><td class="val">Cloudflare analytics token</td><td class="hash">ca2f9229d02d43899698966c515e274b</td><td class="val">Work Panel Sample 1 beacon</td><td class="hash"></td><td class="val"></td><td class="val">Differs between samples; pivot to related sites only</td></tr>
+            <tr><td class="val">Cloudflare analytics token</td><td class="hash">61e3e8374dd04aa19f1e9c7f1b240333</td><td class="val">Work Panel Sample 2 beacon</td><td class="hash"></td><td class="val"></td><td class="val">Differs between samples; pivot to related sites only</td></tr>
+            <tr><td class="val">Icon dHash</td><td class="hash">e0c88e86868ecce0</td><td class="val">Icon fingerprint on attacker-operated servers</td><td class="hash"></td><td class="val"></td><td class="val">Matches legitimate identity provider icons such as Okta; use with other traits</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="plain-list">
+        <summary>Plain lists for bulk import (defanged)</summary>
+        <p class="list-label">Domains:</p>
+        <pre><code>mfaoptions[.]com
+mfa-options[.]com
+mfaregister[.]com
+register-mfa[.]com
+passkey-mfa[.]com
+registermymfa[.]com</code></pre>
+        <p class="list-label">Hostnames:</p>
+        <pre><code>panel[.]whatarewedoingwiththesedomainshello[.]com
+panel[.]sqfepjvmrd[.]xyz
+lime[.]pinr3ihinrwniseas[.]com
+p[.]wpgpiwrgnivsdofdfa[.]com</code></pre>
+        <p class="list-label">IP address:</p>
+        <pre><code>31[.]7[.]56[.]52</code></pre>
+        <p class="list-label">Work Panel page title:</p>
+        <pre><code>Work Panel</code></pre>
+        <p class="list-label">URL paths:</p>
+        <pre><code>/api/branding/favicon.svg
+/assets/login-Bpx8jjwr.js
+/assets/index-Dai33HXW.js
+/assets/index-C-mDmIxx.css</code></pre>
+        <p class="list-label">Cloudflare analytics tokens:</p>
+        <pre><code>ca2f9229d02d43899698966c515e274b
+61e3e8374dd04aa19f1e9c7f1b240333</code></pre>
+        <p class="list-label">Icon dHash:</p>
+        <pre><code>e0c88e86868ecce0</code></pre>
+      </details>
+    </section>
+
+    <section id="recommendations">
+      <div class="section-header">
+        <span class="section-number">07</span>
+        <h2>What this means for your organization</h2>
+      </div>
+      <p>UNC6671's infrastructure changes faster than its tradecraft. The domains rotate, the registrar has shifted, and several vendors now track overlapping activity under different labels, so a domain list or a registrar match is likely to lag behind the group.</p>
+      <p>The phone call comes first, so the helpdesk and the identity provider are the points where defenders can act, even when the domain is new. Financial services firms, the largest share of the targeted companies Accenture Cybersecurity tracked, are likely to gain the most from hardening both.</p>
+      <p>Accenture Cybersecurity suggests defenders:</p>
+      <ul class="mitigation-list">
+        <li><span><strong>Hunt for the panel build and lookalike domains.</strong> Match the Work Panel traits and the identity-themed registration pattern as a cluster, because the operator replaces domain names faster than lists update.</span></li>
+        <li><span><strong>Block or challenge newly registered identity-themed domains.</strong> Cover terms such as passkey, SSO, and MFA, but avoid broad blocking of shared Cloudflare addresses because they host unrelated legitimate services.</span></li>
+        <li><span><strong>Enforce phishing-resistant authentication and limit registration.</strong> FIDO2 security keys and device-bound passkeys resist the live phishing workflow, and restricting new MFA methods to managed devices stops an attacker-enrolled passkey from giving durable access.</span></li>
+        <li><span><strong>Alert on MFA registration right after sign-in or a password reset.</strong> UNC6671 registers its own authentication method to keep access, so escalate registrations from unmanaged devices or new locations.</span></li>
+        <li><span><strong>Verify helpdesk requests out of band.</strong> Call the user back on a number already in the corporate directory before resetting credentials or adding an MFA device, because UNC6671 poses as IT helpdesk staff.</span></li>
+        <li><span><strong>Revoke sessions and authentication methods, not just passwords.</strong> A new MFA device or an active cloud session can keep the attacker in after a password change, so also review mailbox rules, OAuth grants, and forwarding before returning the account to service.</span></li>
+        <li><span><strong>Set thresholds for bulk cloud downloads and keep logs out of reach.</strong> Alert on high-volume or scripted access to SharePoint, OneDrive, and CRM platforms, and retain logs centrally because the attacker deletes mailbox alerts.</span></li>
+        <li><span><strong>Rehearse a data-extortion response.</strong> Plan for an intrusion with no ransomware, because the absence of endpoint encryption does not mean the attacker is out.</span></li>
+        <li><span><strong>Use our indicators.</strong> Accenture Cybersecurity has published the six domains and the Work Panel traits in the <a href="#indicators">Indicators</a> section of this page.</span></li>
+      </ul>
+
+      <ol class="references">
+        <li id="ref-1"><a href="https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments">https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments</a></li>
+        <li id="ref-2"><a href="https://cloud.google.com/blog/topics/threat-intelligence/blackfile-vishing-extortion-operation">https://cloud.google.com/blog/topics/threat-intelligence/blackfile-vishing-extortion-operation</a></li>
+        <li id="ref-3"><a href="https://www.guidepointsecurity.com/blog/characterizing-infrastructure-behavior-falcon-branded-extortion/">https://www.guidepointsecurity.com/blog/characterizing-infrastructure-behavior-falcon-branded-extortion/</a></li>
+        <li id="ref-4"><a href="https://www.okta.com/blog/threat-intelligence/behind-the-scenes-of-a-vishing-operation/">https://www.okta.com/blog/threat-intelligence/behind-the-scenes-of-a-vishing-operation/</a></li>
+        <li id="ref-5"><a href="https://threats.vega.io/brief/unc6671-vishing-aitm-saas-extortion/">https://threats.vega.io/brief/unc6671-vishing-aitm-saas-extortion/</a></li>
+        <li id="ref-6"><a href="https://thehackernews.com/2026/09/microsoft-365-attackers-use-help-desk.html">https://thehackernews.com/2026/09/microsoft-365-attackers-use-help-desk.html</a></li>
+        <li id="ref-7"><a href="https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/">https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/</a></li>
+      </ol>
+    </section>
+
+  </main>
+</div>
